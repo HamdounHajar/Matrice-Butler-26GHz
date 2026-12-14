@@ -1,6 +1,6 @@
 # Matrice de Butler 4×4 à 26 GHz – réseau à faisceaux commutés 5G mmWave
 
-Conception et simulation sous **CST Studio Suite** d'une matrice de Butler 4×4 en microstrip associée à 4 antennes patch, pour orienter le faisceau dans 4 directions dans la bande 5G **n258 (24,25 – 27,5 GHz)**. Une extension étudie la commande du faisceau par **diodes PIN** (commutateur SP4T).
+Conception et simulation sous **CST Studio Suite** d'une matrice de Butler 4×4 en microstrip associée à 4 antennes patch, pour orienter le faisceau dans 4 directions dans la bande 5G **n258 (24,25 – 27,5 GHz)**. Une extension commande le faisceau par **diodes PIN** (commutateur SP4T) depuis une seule entrée, validée dans un modèle 3D complet.
 
 Projet du module *Antenna Design for Integrated Circuits*, Master Microélectronique & Radiofréquence, Faculté des Sciences de Tétouan (2026/2027). Réalisé en binôme par **Hajar Hamdoun** et Abdelmounaim El Aoumi, sous l'encadrement du Pr. Mariem Aznabet.
 
@@ -110,20 +110,49 @@ Objectif : remplacer les 4 entrées par une seule, avec un commutateur **SP4T** 
 <p align="center"><img src="figures/SP4T_geometrie3D.png" width="35%"> <img src="figures/SP4T_seul_S.png" width="60%"></p>
 <p align="center"><img src="figures/SP4T_schema_final.png" width="80%"></p>
 
-Limites : commutateurs réflectifs (pas de terminaison 50 Ω), SP4T et matrice assemblés au niveau du schéma (couplage direct non pris en compte), déséquilibre d'amplitude jusqu'à 5,7 dB entre sorties.
+Dans cette première approche, le SP4T et la matrice sont simulés séparément puis reliés dans le schéma CST : le couplage direct entre les deux n'est pas pris en compte.
+
+### Modèle 3D complet : une seule entrée, quatre faisceaux
+
+Le SP4T, l'éventail, la matrice et les 4 patchs sont ensuite réunis dans **un seul modèle 3D**, avec une **excitation unique** (port 1, à l'entrée du SP4T). Les 6 diodes sont modélisées chacune par 4 éléments R ∥ C (ON : R = 16 Ω par élément ; OFF : R = 1e9 Ω avec C = 6,5 fF) ; seul l'état des diodes change d'une simulation à l'autre. Le couplage direct entre le SP4T et la matrice est cette fois pris en compte.
+
+<p align="center"><img src="figures/E9_3D_annote.png" width="60%"></p>
+
+| État | Diodes ON | Direction | Matrice seule | Directivité | Ouverture −3 dB | Lobes secondaires | S11 |
+|---|---|---|---|---|---|---|---|
+| E1 | R1b · R2b | +12° | +11° | 9,58 dBi | 28,4° | −9,7 dB | −9,75 dB |
+| E2 | R1b · R2a | −36° | −40° | 7,81 dBi | 83,6° | −9,8 dB | −5,42 dB |
+| E3 | R1a · R3b | +36° | +40° | 7,81 dBi | 83,5° | −9,7 dB | −5,42 dB |
+| E4 | R1a · R3a | −12° | −11° | 9,57 dBi | 28,4° | −9,6 dB | −9,74 dB |
+
+![Diagrammes des 4 états](figures/E9_patterns_4etats.png)
+
+Commuter 2 diodes suffit à passer d'une direction à l'autre depuis une seule entrée. Les faisceaux intérieurs (±12°) restent proches de la matrice seule ; les faisceaux extérieurs (±36°) sont plus larges et moins directifs, et l'adaptation reste à améliorer (S11 de −5,4 à −9,8 dB), car les commutateurs sont réflectifs (pas de terminaison 50 Ω).
+
+## Comparaison avec la littérature
+
+| Critère | Ce travail (simulation) | Lee et al., 2021 (28 GHz) | Nayyef et al., 2026 (26 GHz) |
+|---|---|---|---|
+| Matrice | Microstrip : 4 coupleurs, 2 crossovers, 2 déphaseurs | Même topologie, coupleurs à deux sections | SIW sans crossover ni déphaseur |
+| Commutateur | SP4T à 6 diodes PIN, réflectif | ADRF5045 commercial, absorptif | Aucun |
+| Pertes de la matrice | ≈ 1,5 dB | ≤ 2,9 dB (simulation) | 1,5 à 1,9 dB (mesure) |
+| Erreur de phase | ≈ 5° (matrice seule), ≤ 12° avec SP4T | ≤ 7° (simulation) | ≈ 2° (mesure) |
+| Réalisation | Simulation CST | Fabriqué et mesuré | Fabriqué et mesuré |
+
+Les ordres de grandeur sont comparables ; nos résultats restent simulés, les leurs sont mesurés. Références : Lee S., Lee Y., Shin H., *Sensors* 2021, 21, 5128 · Nayyef N. et al., *F1000Research* 2026, 14, 969.
 
 ## Perspectives
 
 - Coupleurs à deux sections pour couvrir toute la bande n258
 - Patch large bande (substrat plus épais ou fentes) et coudes chanfreinés
 - Commutateurs absorbants et circuit de polarisation des diodes
-- SP4T et matrice dans un seul modèle 3D
 - **Réalisation du circuit et mesures au VNA**
 
 ## Contenu du dépôt
 
 ```
-├── cst/        Projets CST de chaque étape (E1 à E7b) et essais de diodes (série, shunt, shunt à 4 éléments)
+├── cst/        Projets CST de chaque étape (E1 à E7b), essais de diodes (série, shunt, shunt à 4 éléments),
+│               SPDT, SP4T (SP4T_3D_v2), SP4T + matrice (E8) et modèle 3D complet (E9)
 └── figures/    Géométries et résultats CST
 ```
 
