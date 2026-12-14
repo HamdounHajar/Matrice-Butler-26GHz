@@ -158,8 +158,6 @@ Les ordres de grandeur sont comparables ; nos résultats restent simulés, les l
 
 Les projets `.cst` sont enregistrés sans résultats : relancer la simulation dans CST Studio Suite 2025 ou plus récent.
 
-Présentation interactive du projet : https://claude.ai/artifact/ASf4qnAGb2h2qD3D6ex4pM
-
 ## Auteure
 
 **Hajar Hamdoun** — Master Microélectronique & Radiofréquence
